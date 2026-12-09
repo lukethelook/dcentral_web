@@ -25,8 +25,12 @@ const clear = (el) => { el.style.opacity = ''; el.style.transform = ''; el.style
    Marketing tier, seen once per visit. Elements already on screen at load stay
    untouched; everything below is prepared by JS only (no JS = fully visible).
    Modes: false = the element · 'lines' = masked line-by-line headline ·
-   'clip' = image wipe · any other string = staggered children (selector). */
+   'clip' = image wipe upwards · 'wipe' = left-to-right wipe (rails, rules) ·
+   any other string = staggered children (selector).
+   Markup can opt in too: data-reveal="lines|clip|wipe|stagger" or an empty
+   data-reveal for the element itself (see docs/brand/DESIGN.md). */
 const REVEAL = [
+  ['.section-rail', 'wipe'],
   ['.manifest-bottom > p', false],
   ['.services .section-title h2', 'lines'],
   ['.discipline-stage', false],
@@ -80,88 +84,180 @@ const onScreen = (el) => {
   const r = el.getBoundingClientRect();
   return r.top < innerHeight && r.bottom > 0;
 };
+const MASKED = new Set(['clip', 'wipe']); // modes that hide the element with a clip-path
+const CLIP_FROM = { clip: 'inset(100% 0 0 0)', wipe: 'inset(0 100% 0 0)' };
+const CLIP_TO = { clip: 'inset(0% 0 0 0)', wipe: 'inset(0 0% 0 0)' };
 const parts = (el, mode) => {
   if (mode === 'lines') return [...el.querySelectorAll(':scope > .line > .line-inner')];
-  if (mode && mode !== 'clip') return [...el.querySelectorAll(mode)];
+  if (mode && !MASKED.has(mode)) return [...el.querySelectorAll(mode)];
   return [el];
 };
 
-// Wrap each <br>-separated line of a headline in a mask: .line > .line-inner.
-function splitLines(h) {
-  if (h.querySelector(':scope > .line')) return;
-  const groups = [[]];
-  [...h.childNodes].forEach((n) => {
-    if (n.nodeName === 'BR') groups.push([]);
-    else groups[groups.length - 1].push(n);
+/* Masked headline lines. The visual lines depend on the viewport, so the real
+   split happens only at play time, measured from the untouched markup; until
+   then one mask hides the whole headline. After the reveal the original markup
+   comes back, so resizing later never meets frozen line breaks. */
+const originalHtml = new WeakMap();
+const maskLine = (nodes) => {
+  const line = document.createElement('span');
+  const inner = document.createElement('span');
+  line.className = 'line'; inner.className = 'line-inner';
+  inner.append(...nodes);
+  line.append(inner);
+  return line;
+};
+function hideLines(h) {
+  if (originalHtml.has(h)) return;
+  originalHtml.set(h, h.innerHTML);
+  h.replaceChildren(maskLine([...h.childNodes]));
+}
+function restoreLines(h) {
+  if (!originalHtml.has(h)) return;
+  h.innerHTML = originalHtml.get(h);
+  originalHtml.delete(h);
+}
+function splitVisualLines(h) {
+  h.innerHTML = originalHtml.get(h);
+  // Wrap every word (inside <em> too) so its rendered line can be measured.
+  const texts = [];
+  const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) texts.push(walker.currentNode);
+  const words = [];
+  for (const t of texts) {
+    const frag = document.createDocumentFragment();
+    for (const piece of t.textContent.split(/(\s+)/)) {
+      if (!piece) continue;
+      if (/^\s+$/.test(piece)) { frag.append(piece); continue; }
+      const w = document.createElement('span');
+      w.textContent = piece;
+      frag.append(w);
+      words.push(w);
+    }
+    t.replaceWith(frag);
+  }
+  // Group words by line. Serif and Manrope accents sit at slightly different
+  // heights, so anything within half an em counts as the same line.
+  const tolerance = parseFloat(getComputedStyle(h).fontSize) * 0.5;
+  const lines = [];
+  let lineTop = null;
+  for (const w of words) {
+    const top = w.getBoundingClientRect().top;
+    if (lineTop === null || Math.abs(top - lineTop) > tolerance) { lines.push([]); lineTop = top; }
+    lines[lines.length - 1].push(w);
+  }
+  // A Range clones partially selected ancestors; ancestors that hold the whole line
+  // (e.g. a line entirely inside <em>) are re-wrapped by hand. The accents must
+  // survive the split — the typography also keys on them (h2:has(em) sets the weight).
+  h.replaceChildren(...lines.map((ws) => {
+    const range = document.createRange();
+    range.setStartBefore(ws[0]);
+    range.setEndAfter(ws[ws.length - 1]);
+    let node = range.cloneContents();
+    for (let a = range.commonAncestorContainer; a && a !== h; a = a.parentNode) {
+      if (a.nodeType !== 1) continue;
+      const wrap = a.cloneNode(false);
+      wrap.append(node);
+      node = wrap;
+    }
+    return maskLine([node]);
+  }));
+}
+
+/* Key figures count up while they appear. Only real counts (≥ 10) — counting
+   to 1 or 4 would be theatre. The final number is the markup's own text. */
+const counters = (el) => [...el.querySelectorAll('.stats strong, [data-count]')]
+  .filter((n) => /^\d+$/.test(n.dataset.countTo ?? n.textContent.trim()) && Number(n.dataset.countTo ?? n.textContent.trim()) >= 10);
+function prepareCounters(el) {
+  counters(el).forEach((n) => { n.dataset.countTo = n.textContent.trim(); n.textContent = '0'; });
+}
+function finishCounters(el) {
+  el.querySelectorAll('[data-count-to]').forEach((n) => { n.textContent = n.dataset.countTo; delete n.dataset.countTo; });
+}
+function playCounters(el, startDelay) {
+  el.querySelectorAll('[data-count-to]').forEach((n, i) => {
+    const to = Number(n.dataset.countTo);
+    animate(0, to, {
+      duration: 1.3, ease: EASE_OUT, delay: startDelay + i * 0.06,
+      onUpdate: (v) => { n.textContent = String(Math.round(v)); },
+    }).then(() => { n.textContent = n.dataset.countTo; delete n.dataset.countTo; });
   });
-  h.replaceChildren(...groups
-    .filter((g) => g.some((n) => n.nodeType !== 3 || n.textContent.trim()))
-    .map((g) => {
-      const line = document.createElement('span');
-      const inner = document.createElement('span');
-      line.className = 'line'; inner.className = 'line-inner';
-      inner.append(...g);
-      line.append(inner);
-      return line;
-    }));
 }
 
 function prepare(el, mode) {
-  if (mode === 'clip') {
-    el.style.clipPath = 'inset(100% 0 0 0)';
+  if (MASKED.has(mode)) {
+    el.style.clipPath = CLIP_FROM[mode];
     // A fully clipped lazy image would never load (the browser treats it as invisible).
     el.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
     return;
   }
   if (mode === 'lines') {
-    splitLines(el);
+    hideLines(el);
     parts(el, mode).forEach((p) => { p.style.transform = 'translateY(108%)'; });
     return;
   }
   parts(el, mode).forEach((p) => setStyles(p, HIDDEN));
+  prepareCounters(el);
 }
 
 function play(el, mode) {
   pending.delete(el);
   if (!canMove()) return finish(el, mode);
-  if (mode === 'clip') {
-    animate(el, { clipPath: ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'] }, { duration: 1.2, ease: EASE_OUT })
-      .then(() => { el.style.clipPath = ''; });
+  if (MASKED.has(mode)) {
+    animate(el, { clipPath: [CLIP_FROM[mode], CLIP_TO[mode]] },
+      { duration: mode === 'wipe' ? 0.9 : 1.2, ease: EASE_OUT })
+      // Motion commits the end value after the promise settles: clear a frame later,
+      // or a leftover inset(0) would keep clipping hover overhangs (footer arrow).
+      .then(() => requestAnimationFrame(() => { el.style.clipPath = ''; }));
+    return;
+  }
+  if (mode === 'lines') {
+    splitVisualLines(el);
+    const lines = parts(el, mode);
+    lines.forEach((p) => { p.style.transform = 'translateY(108%)'; }); // before first paint
+    animate(lines, { transform: ['translateY(108%)', 'translateY(0%)'] },
+      { duration: 1.05, ease: EASE_OUT, delay: stagger(0.09) })
+      .then(() => restoreLines(el));
     return;
   }
   const targets = parts(el, mode); // queried now: includes gallery loop copies built meanwhile
-  if (mode === 'lines') {
-    animate(targets, { transform: ['translateY(108%)', 'translateY(0%)'] },
-      { duration: 1.05, ease: EASE_OUT, delay: stagger(0.09) })
-      .then(() => targets.forEach(clear));
-    return;
-  }
+  const startDelay = mode ? 0.12 : 0;
   animate(targets, { opacity: [0, 1], transform: ['translateY(22px)', 'translateY(0px)'] },
-    { duration: 0.8, ease: EASE_OUT, delay: stagger(mode ? 0.06 : 0, { startDelay: mode ? 0.12 : 0 }) })
+    { duration: 0.8, ease: EASE_OUT, delay: stagger(mode ? 0.06 : 0, { startDelay }) })
     .then(() => targets.forEach(clear));
+  playCounters(el, startDelay);
 }
 
 function finish(el, mode) {
   pending.delete(el);
   clear(el);
-  if (mode !== 'clip') parts(el, mode).forEach(clear);
+  if (mode === 'lines') return restoreLines(el);
+  if (!MASKED.has(mode)) parts(el, mode).forEach(clear);
+  finishCounters(el);
 }
 function revealAll() { [...pending].forEach(([el, mode]) => finish(el, mode)); }
 
+// data-reveal in markup: "lines" | "clip" | "wipe" | "stagger" (direct children) | "" (element).
+const attrMode = (v) => (v === 'stagger' ? ':scope > *' : ['lines', 'clip', 'wipe'].includes(v) ? v : false);
+
 if (canMove()) {
-  for (const [selector, mode] of REVEAL) {
-    document.querySelectorAll(selector).forEach((el) => {
-      if (onScreen(el)) return;
-      prepare(el, mode);
-      pending.set(el, mode);
-      // IntersectionObserver honours the target's own clip-path: a clipped element never
-      // "intersects", so clip reveals watch their (unclipped) parent instead.
-      const watch = mode === 'clip' ? el.parentElement : el;
-      // Blocks taller than the viewport can never show 15 % of themselves — cap the
-      // threshold so they still trigger once half a screen of them is in view.
-      const amount = Math.min(0.15, (innerHeight * 0.5) / Math.max(1, watch.offsetHeight));
-      inView(watch, () => { play(el, mode); }, { amount, margin: '0px 0px -8% 0px' });
-    });
+  const seen = new Set();
+  const entries = [
+    ...REVEAL.flatMap(([selector, mode]) => [...document.querySelectorAll(selector)].map((el) => [el, mode])),
+    ...[...document.querySelectorAll('[data-reveal]')].map((el) => [el, attrMode(el.dataset.reveal)]),
+  ];
+  for (const [el, mode] of entries) {
+    if (seen.has(el)) continue; // first rule wins
+    seen.add(el);
+    if (onScreen(el)) continue;
+    prepare(el, mode);
+    pending.set(el, mode);
+    // IntersectionObserver honours the target's own clip-path: a clipped element never
+    // "intersects", so clip/wipe reveals watch their (unclipped) parent instead.
+    const watch = MASKED.has(mode) ? el.parentElement : el;
+    // Blocks taller than the viewport can never show 15 % of themselves — cap the
+    // threshold so they still trigger once half a screen of them is in view.
+    const amount = Math.min(0.15, (innerHeight * 0.5) / Math.max(1, watch.offsetHeight));
+    inView(watch, () => { play(el, mode); }, { amount, margin: '0px 0px -8% 0px' });
   }
 }
 
