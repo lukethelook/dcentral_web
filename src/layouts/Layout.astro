@@ -71,6 +71,10 @@ import ContactSheet from '../components/ContactSheet.astro';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Hero text entrance runs with the threads: first visit per tab session (same key as landscapes.js).
+      try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && sessionStorage.getItem('dcentral:hero-entry:v1') !== 'seen') document.documentElement.classList.add('hero-enter'); } catch {}
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="keywords" content={seo.keywords.join(', ')} />

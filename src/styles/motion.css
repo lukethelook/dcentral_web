@@ -10,6 +10,23 @@
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
 
+/* Hero entrance — first visit per tab session, together with the threads. The class
+   comes from an inline head script, so the run starts with the first paint, not after
+   the JS bundle. The headline leads at 0 ms: it is the LCP element and must be painted
+   at once. Fill 'backwards' hands control back afterwards — the magnetic CTA keeps
+   its inline transform. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter .hero-copy > *,
+  .hero-enter .hero-bottom { animation: hero-rise 900ms cubic-bezier(.16,1,.3,1) backwards; }
+  .hero-enter .hero-copy > .hero-intro,
+  .hero-enter .hero-copy > .hero-kicker { animation-delay: 120ms; }
+  .hero-enter .hero-copy > .hero-network { animation-delay: 220ms; }
+  .hero-enter .hero-copy > .action { animation-delay: 320ms; }
+  .hero-enter .hero-bottom { animation-name: hero-fade; animation-delay: 520ms; }
+}
+@keyframes hero-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes hero-fade { from { opacity: 0; } }
+
 /* Shared element: the clicked gallery cover travels into the case hero
    (name set on click in motion-system.js), and case → next case morphs too. */
 .case-visual { view-transition-name: case-hero; }
