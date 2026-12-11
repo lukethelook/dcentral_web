@@ -88,6 +88,11 @@ export default config({
           }),
           { label: 'Galerie-Vorschau (Hover, 2 Bilder)', itemLabel: (p) => p.value?.filename ?? 'Bild' },
         ),
+        previewAlts: fields.array(fields.text({ label: 'Alt-Text' }), {
+          label: 'Alt-Texte der Galerie-Vorschau',
+          description: 'Kurze deutsche Beschreibung, gleiche Reihenfolge wie die Vorschaubilder. Erscheint auf der Startseite.',
+          itemLabel: (p) => p.value,
+        }),
         hidden: fields.checkbox({
           label: 'Ausblenden',
           description: 'Projekt erscheint nicht in den Listen (Startseite, Themenseiten, „Nächstes Projekt“). Die Seite selbst bleibt erreichbar.',
@@ -210,6 +215,7 @@ export default config({
         category: TEXT('Art (z.B. Imagefilm, Eventfilm, Social-Reel, Aerial)'),
         year: fields.integer({ label: 'Jahr', defaultValue: 2026 }),
         duration: TEXT('Länge (z.B. 0:30)'),
+        published: TEXT('Veröffentlicht am', { description: 'ISO-Datum, z.B. 2024-06-01. Leer lassen, solange das Datum nicht feststeht. Erst dann entsteht ein VideoObject.' }),
         loop: fields.file({ label: 'Vorschau-Loop (MP4, stumm, ca. 10 s, 1280 px breit)', directory: 'public/videos', publicPath: '/videos/' }),
         film: fields.file({ label: 'Film mit Ton (MP4, selbst gehostet)', directory: 'public/videos', publicPath: '/videos/' }),
         vimeo: TEXT('… oder Vimeo-ID (statt MP4)'),
@@ -248,6 +254,7 @@ export default config({
       schema: {
         location: TEXT('Standort'),
         intro: TEXT('Einleitung über der Headline'),
+        keyword: TEXT('Suchzeile in der H1', { description: 'Sichtbar unter der großen Zeile, z.B. „Fotografie, Film, Web und KI im Salzkammergut".' }),
         headline: TEXT('Headline', { multiline: true, description: RICH }),
         network: TEXT('Netzwerk-Satz', { multiline: true }),
         ctaPrimary: TEXT('Button'),

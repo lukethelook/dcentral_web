@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import CaseList from '../../components/CaseList.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { metaDescription, withBrand } from '../../lib/meta';
+
+const cases = (await getCollection('cases'))
+  .filter((entry) => !entry.data.hidden)
+  .sort((a, b) => a.data.order - b.data.order);
+const title = withBrand('Referenzen: Foto, Film, Web und KI');
+const description = metaDescription('Ausgewählte Arbeiten von dcentral: Fotografie, Film und Aerial, Web und KI für Betriebe im Salzkammergut, Almtal und Oberösterreich. Von hier. Für mehr.');
+---
+
+<Layout title={title} description={description} heroTheme="light">
+  <Nav />
+  <main class="page shell" id="main">
+    <Crumbs items={[{ name: 'Start', path: '/' }, { name: 'Arbeiten', path: '/arbeiten/' }]} />
+    <h1>
+      Arbeiten
+      <span class="page-h1-kw">Referenzen aus Fotografie, Film, Web und KI</span>
+    </h1>
+    <p class="case-lead">Fotografie, Film und Aerial, Web und KI. Dieselben Projekte wie auf der Startseite, jede für sich verlinkt.</p>
+    <CaseList cases={cases} />
+  </main>
+  <Footer />
+</Layout>

@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Crumbs from '../components/Crumbs.astro';
+import BriefForm from '../components/BriefForm.astro';
+import c from '../content/site/contact.json';
+import { hl } from '../lib/text';
+import { metaDescription, withBrand } from '../lib/meta';
+
+const tel = c.phoneHref.replace(/\s+/g, '');
+const title = withBrand('Kontakt in Grünau im Almtal');
+const description = metaDescription(`Anfrage an dcentral: ${c.name}, ${c.location[0]}. ${c.email}, Telefon ${c.phone}. Antwort ${c.response[0]}.`);
+---
+
+<Layout title={title} description={description} heroTheme="light">
+  <Nav />
+  <main class="page shell" id="main">
+    <Crumbs items={[{ name: 'Start', path: '/' }, { name: 'Kontakt', path: '/kontakt/' }]} />
+    <p class="page-eyebrow">{c.location[0]}</p>
+    <h1>
+      Kontakt
+      <span class="page-h1-kw">Anfrage an dcentral in Grünau im Almtal</span>
+    </h1>
+    <p class="case-lead" set:html={hl(c.headline.replace(/\n/g, ' '))} />
+    <dl class="nap">
+      <div>
+        <dt>Name</dt>
+        <dd>{c.name}</dd>
+      </div>
+      <div>
+        <dt>Adresse</dt>
+        <dd>{c.location[0]}</dd>
+      </div>
+      <div>
+        <dt>Direkt</dt>
+        <dd><a href={`mailto:${c.email}`}>{c.email}</a><br /><a href={`tel:${tel}`}>{c.phone}</a></dd>
+      </div>
+      <div>
+        <dt>Antwort</dt>
+        <dd set:html={c.response.join('<br />')} />
+      </div>
+    </dl>
+    <div class="brief brief--page" data-brief-inline data-email={c.email}>
+      <div class="brief-panel">
+        <div class="brief-inner">
+          <BriefForm />
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

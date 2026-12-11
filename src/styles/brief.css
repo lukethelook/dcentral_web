@@ -81,3 +81,9 @@ html.brief-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .brief[open] .brief-panel, .brief.is-closing .brief-panel { animation: none; }
 }
+.brief--page { position: relative; width: auto; height: auto; max-height: none; margin-top: clamp(40px, 6vw, 72px); overflow: visible; color: #f1f2e8; background: var(--forest, #102f28); border-radius: 28px; }
+.brief--page .brief-panel { position: relative; left: auto; right: auto; bottom: auto; max-height: none; border-radius: 28px; box-shadow: none; }
+@media (max-width: 760px) {
+  .brief--page .brief-panel { max-height: none; border-radius: 28px; padding: 22px 20px 8px; }
+  .brief--page .brief-actions { position: static; margin-inline: 0; }
+}

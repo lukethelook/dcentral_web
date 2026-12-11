@@ -129,5 +129,9 @@
   "previewDummy": false,
   "featured": true,
   "order": 2,
-  "signal": "Babys beruhigt"
+  "signal": "Babys beruhigt",
+  "previewAlts": [
+    "App-Screen Project Baby Bloom: Klangwelt Zeit zum Einschlafen",
+    "Visualisierung eines Kinderzimmers mit Mobile und Gitterbett"
+  ]
 }

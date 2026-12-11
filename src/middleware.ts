@@ -62,6 +62,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const response = await next();
-  if (privatePath(context.url.pathname)) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-  return response;
+  if (!privatePath(context.url.pathname)) return response;
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  const type = response.headers.get('content-type') || '';
+  if (response.status !== 200 || !type.includes('text/html')) return response;
+  const html = await response.text();
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  const withMeta = /name=["']robots["']/i.test(html)
+    ? html
+    : html.replace(/<head([^>]*)>/i, '<head$1><meta name="robots" content="noindex, nofollow">');
+  return new Response(withMeta, { status: response.status, headers });
 });

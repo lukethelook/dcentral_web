@@ -11,6 +11,8 @@ import AtomDemo from '../../components/AtomDemo.astro';
 import ElasticGallery from '../../components/ElasticGallery.astro';
 import CinemaStage from '../../components/CinemaStage.astro';
 import { metaDescription, withBrand } from '../../lib/meta';
+import Crumbs from '../../components/Crumbs.astro';
+import { creativeWorkLd, isoDuration, videoObjectLd } from '../../lib/schema';
 
 export async function getStaticPaths() {
   const cases = await getCollection('cases');
@@ -67,15 +69,52 @@ const arrow = 'M6 18 18 6M6 6h12v12';
 const signalAt = d.signal ? d.title.indexOf(d.signal) : -1;
 const signalParts = signalAt >= 0 ? [d.title.slice(0, signalAt), d.title.slice(signalAt + d.signal!.length)] : null;
 const noindex = d.status === 'study' || entry.id === 'quantiflux';
+const origin = (Astro.site ?? new URL('https://www.dcentral.at')).origin;
+const casePath = `/arbeiten/${entry.id}/`;
+const film = (await getCollection('films')).find((item) => item.data.case === entry.id && !item.data.hidden);
+const videoThumb = film?.data.poster || d.showcase?.poster || null;
+const videoContent = film?.data.film || d.showcase?.film || null;
+const videoEmbed = film?.data.youtube
+  ? `https://www.youtube-nocookie.com/embed/${film.data.youtube}`
+  : film?.data.vimeo
+    ? `https://player.vimeo.com/video/${film.data.vimeo}`
+    : d.showcase?.youtube
+      ? `https://www.youtube-nocookie.com/embed/${d.showcase.youtube}`
+      : d.showcase?.vimeo
+        ? `https://player.vimeo.com/video/${d.showcase.vimeo}`
+        : null;
+const workLd = creativeWorkLd({
+  origin,
+  path: casePath,
+  title: d.title,
+  description: d.summary,
+  client: d.client,
+  year: d.year,
+  disciplines,
+  image: d.cover ? src(d.cover) : !d.previewDummy ? galleryItems[0]?.src ?? null : null,
+});
+// VideoObject only when a real publication date is stored. A production year is not an upload date.
+const videoLd = (cinema || film) && videoThumb
+  ? videoObjectLd({
+      name: film?.data.title || d.title,
+      description: d.summary,
+      thumbnailUrl: new URL(src(videoThumb), origin).href,
+      uploadDate: film?.data.published,
+      contentUrl: videoContent ? new URL(src(videoContent), origin).href : null,
+      embedUrl: videoEmbed,
+      duration: isoDuration(film?.data.duration),
+    })
+  : null;
 ---
 
 <Layout title={withBrand(d.title)} description={metaDescription(d.seoDescription || d.summary)} noindex={noindex} heroTheme="light">
   <Nav />
   <main class="page shell" id="main">
-    <a href="/#arbeiten" class="page-back">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>
-      Alle Arbeiten
-    </a>
+    <Crumbs items={[
+      { name: 'Start', path: '/' },
+      { name: 'Arbeiten', path: '/arbeiten/' },
+      { name: d.client, path: casePath },
+    ]} />
     <p class="page-eyebrow">{disciplines.join(' · ')} · {d.year}</p>
     <h1 class="case-title">
       {signalParts ? <>{signalParts[0]}<mark class="signal">{d.signal}</mark>{signalParts[1]}</> : d.title}
@@ -235,7 +274,7 @@ const noindex = d.status === 'study' || entry.id === 'quantiflux';
         <h2 id="case-cta">Du hast etwas Ähnliches <em>vor?</em></h2>
         <p>Vom Auftritt bis zur KI, die ihn weiterentwickelt: Ich baue Systeme, die für dich arbeiten – ein Ansprechpartner, ein Netzwerk dahinter.</p>
       </div>
-      <a class="action magnetic" href="/#kontakt" data-contact="start" data-discipline={d.discipline} data-ref={d.client}>
+      <a class="action magnetic" href="/kontakt/" data-contact="start" data-discipline={d.discipline} data-ref={d.client}>
         Projekt starten
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d={arrow}></path></svg>
       </a>
@@ -247,4 +286,6 @@ const noindex = d.status === 'study' || entry.id === 'quantiflux';
     </a>
   </main>
   <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(workLd)} />
+  {videoLd && <script type="application/ld+json" set:html={JSON.stringify(videoLd)} />}
 </Layout>

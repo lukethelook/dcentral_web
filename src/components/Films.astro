@@ -50,7 +50,7 @@ const play = 'M7 4.5v15l13-7.5-13-7.5Z';
               >
                 {f.loop
                   ? <video class="film-media" data-loop={src(f.loop)} poster={f.poster ? src(f.poster) : undefined} muted loop playsinline preload="none" aria-hidden="true"></video>
-                  : f.poster && <img class="film-media" {...responsive(src(f.poster), '(max-width: 760px) 100vw, 50vw')} alt="" loading="lazy" decoding="async" />}
+                  : f.poster && <img class="film-media" {...responsive(src(f.poster), '(max-width: 760px) 100vw, 50vw')} alt={`Filmstill: ${f.title}, ${f.client}`} loading="lazy" decoding="async" />}
                 <span class="film-shade" aria-hidden="true"></span>
                 <span class="film-rail" aria-hidden="true"><b>{pad(i + 1)}</b>{f.client}</span>
                 <span class="film-meta">

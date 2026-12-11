@@ -161,5 +161,9 @@
     "Headless CMS",
     "Cloud & Infrastruktur"
   ],
-  "demo": "atom"
+  "demo": "atom",
+  "previewAlts": [
+    "Rotes Drahtgitter-Atom auf Schwarz, Web-Studie Quantiflux",
+    "Leuchtendes Energiefeld aus Linien, Web-Studie Quantiflux"
+  ]
 }

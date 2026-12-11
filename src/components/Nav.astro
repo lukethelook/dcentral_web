@@ -7,12 +7,13 @@ import leistungen from '../content/site/leistungen.json';
 interface Props { home?: boolean }
 const { home = false } = Astro.props;
 const base = home ? '' : '/';
-const path = Astro.url.pathname.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const onContact = path === '/kontakt';
 const services = (leistungen.services as { no: string; title: string; tag: string; slug: string; short?: string }[]).filter((s) => s.slug);
 const links = [
-  { href: `${base}#arbeiten`, label: 'Arbeiten' },
-  { href: `${base}#studio`, label: 'Studio' },
-  { href: `${base}#impact`, label: 'Impact' },
+  { href: '/arbeiten/', label: 'Arbeiten', current: path === '/arbeiten' },
+  { href: `${base}#studio`, label: 'Studio', current: false },
+  { href: `${base}#impact`, label: 'Impact', current: false },
 ];
 const inServices = services.some((s) => path === `/${s.slug}`);
 const arrow = 'M6 18 18 6M6 6h12v12';
@@ -41,9 +42,9 @@ const arrow = 'M6 18 18 6M6 6h12v12';
         <a class="nav-sub-all" href={`${base}#leistungen`}>Alle Leistungen im Überblick</a>
       </div>
     </div>
-    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    {links.map((l) => <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>)}
   </nav>
-  <a class="header-contact" href={`${base}#kontakt`} data-contact="talk">
+  <a class="header-contact" href="/kontakt/" data-contact={onContact ? undefined : 'talk'} aria-current={onContact ? 'page' : undefined}>
     Reden wir
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d={arrow}></path></svg>
   </a>

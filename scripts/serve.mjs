@@ -47,6 +47,12 @@ createServer((req, res) => {
   const method = req.method || 'GET';
   const appPath = APP.test(path);
 
+  if ((path === '/sitemap.xml' || path === '/sitemap.xml/' || path === '/sitemap') && (method === 'GET' || method === 'HEAD')) {
+    res.writeHead(301, { location: `/sitemap-index.xml${query}` });
+    res.end();
+    return;
+  }
+
   if (siteHost === 'dcentral.at') {
     const destPath = !appPath && path !== '/' && !path.endsWith('/') && !hasExtension(path) ? withSlash(path) : path;
     const status = method === 'GET' || method === 'HEAD' ? 301 : 308;
