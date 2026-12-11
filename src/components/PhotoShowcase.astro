@@ -14,7 +14,7 @@ const items = photos.map((p) => ({
   alt: p.alt,
   title: p.title || p.alt,
   category: p.series,
-  href: p.project ? `/arbeiten/${p.project}` : null,
+  href: p.project ? `/arbeiten/${p.project}/` : null,
 }));
 ---
 

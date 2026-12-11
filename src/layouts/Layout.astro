@@ -25,17 +25,21 @@ const canonicalPath = Astro.url.pathname === '/' || Astro.url.pathname.endsWith(
 const canonical = new URL(canonicalPath, origin).href;
 const profiles = publicProfiles(seo.business.profiles);
 const ogImageAbs = new URL(ogImage, origin).href;
+const ogIsDefault = ogImage === '/og.jpg';
 const b = seo.business;
+const logoUrl = new URL('/favicon.svg', origin).href;
 
 // LocalBusiness / ProfessionalService — the key signal for local organic search.
+// sameAs is omitted while no public profile URL is stored. The Keystatic field stays.
 const businessLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   '@id': `${origin}/#business`,
   name: b.name,
   legalName: b.legalName,
-  url: origin,
+  url: `${origin}/`,
   image: ogImageAbs,
+  logo: { '@type': 'ImageObject', url: logoUrl, width: 64, height: 64 },
   email: b.email,
   telephone: b.phone,
   priceRange: b.priceRange,
@@ -47,8 +51,8 @@ const businessLd = {
     addressRegion: b.region,
     addressCountry: b.country,
   },
-  geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng },
-  areaServed: b.areaServed,
+  geo: { '@type': 'GeoCoordinates', latitude: Number(b.lat), longitude: Number(b.lng) },
+  areaServed: b.areaServed.map((name) => ({ '@type': 'Place', name })),
   knowsAbout: seo.keywords,
   founder: { '@type': 'Person', name: b.legalName },
   ...(profiles.length ? { sameAs: profiles.map((profile) => profile.href) } : {}),
@@ -57,7 +61,7 @@ const websiteLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: seo.siteName,
-  url: origin,
+  url: `${origin}/`,
   inLanguage: 'de-AT',
 };
 
@@ -74,7 +78,7 @@ import ContactSheet from '../components/ContactSheet.astro';
 ---
 
 <!doctype html>
-<html lang="de" data-hero-theme={heroTheme}>
+<html lang="de-AT" data-hero-theme={heroTheme}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -88,8 +92,11 @@ import ContactSheet from '../components/ContactSheet.astro';
     <meta name="author" content={b.legalName} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="de-AT" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs" />
     <link rel="preload" href="/fonts/manrope-600.ttf" as="font" type="font/ttf" crossorigin />
     <meta name="theme-color" content={heroTheme === 'dark' ? '#102f28' : '#f3f4ec'} />
     <meta name="geo.region" content="AT-4" />
@@ -102,11 +109,15 @@ import ContactSheet from '../components/ContactSheet.astro';
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageAbs} />
-    <meta property="og:image:alt" content={seo.defaultTitle} />
+    <meta property="og:image:alt" content={title} />
+    {ogIsDefault && <meta property="og:image:type" content="image/jpeg" />}
+    {ogIsDefault && <meta property="og:image:width" content="1200" />}
+    {ogIsDefault && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageAbs} />
+    <meta name="twitter:image:alt" content={title} />
 
     <script type="application/ld+json" set:html={JSON.stringify(businessLd)} />
     <script type="application/ld+json" set:html={JSON.stringify(websiteLd)} />

@@ -106,5 +106,9 @@
   ],
   "previewDummy": false,
   "featured": true,
-  "order": 7
+  "order": 7,
+  "previewAlts": [
+    "Visitenkarten des Physionetzwerk Almtal mit Netz-Logo und QR-Code",
+    "Logo Physionetzwerk Almtal: farbige Knoten auf Schwarz"
+  ]
 }

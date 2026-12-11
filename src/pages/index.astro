@@ -37,9 +37,28 @@ import Haltung from '../components/Haltung.astro';
 
 <script>
   // Homepage-only systems of „Von hier. Weiter." (see docs/brand/DESIGN.md).
-  import '../scripts/landscapes.js';
   import '../scripts/discipline-patterns.js';
   import '../scripts/concept.js';
   import '../scripts/project-gallery.js';
   import '../scripts/home-motion.js';
+  // Three.js (landscapes.js) waits until a landscape is near the viewport and the
+  // browser is idle, so it does not compete with LCP or the main-thread budget.
+  const hosts = [...document.querySelectorAll('[data-landscape]')];
+  const loadLandscapes = () => { import('../scripts/landscapes.js'); };
+  let landscapesStarted = false;
+  const startLandscapes = () => {
+    if (landscapesStarted) return;
+    landscapesStarted = true;
+    if ('requestIdleCallback' in window) requestIdleCallback(() => loadLandscapes(), { timeout: 1800 });
+    else setTimeout(loadLandscapes, 1);
+  };
+  if (!hosts.length || !('IntersectionObserver' in window)) startLandscapes();
+  else {
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      io.disconnect();
+      startLandscapes();
+    }, { rootMargin: '240px' });
+    hosts.forEach((host) => io.observe(host));
+  }
 </script>

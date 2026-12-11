@@ -230,6 +230,8 @@
 
 /* Leistungsseiten: Suchbegriff als Teil der H1, Region- und FAQ-Block */
 .disc-hero h1 .disc-h1-kw { display: block; margin-bottom: 18px; font-size: clamp(14px, 1.15vw, 16px); font-weight: 500; line-height: 1.4; letter-spacing: .01em; color: var(--disc-soft); }
+.disc .crumbs ol { margin-bottom: clamp(28px, 4vw, 48px); }
+.hero-copy h1 .hero-h1-kw { display: block; white-space: normal; max-width: 22em; margin-top: 22px; font-size: clamp(16px, 1.35vw, 20px); font-weight: 500; line-height: 1.35; letter-spacing: 0; opacity: .88; }
 .disc-region { margin-top: clamp(80px, 10vw, 140px); }
 .disc-region > * { max-width: 980px; }
 .disc-region-text { margin-top: 24px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.65; max-width: 62ch; color: var(--muted); }

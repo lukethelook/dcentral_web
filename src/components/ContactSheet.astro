@@ -1,20 +1,9 @@
 ---
 // Contact sheet — every contact CTA (data-contact="start|purpose|question|talk")
-// opens this form instead of jumping to the footer. Topic switch, name, contact and
-// a free message. The browser posts it to /api/kontakt/; if that fails, the
-// mail client opens with the same text. Logic: src/scripts/brief.js.
+// opens this form instead of jumping to the footer. The same form is also
+// rendered on /kontakt/. Logic: src/scripts/brief.js.
 import c from '../content/site/contact.json';
-import leistungen from '../content/site/leistungen.json';
-
-const disciplines = leistungen.services.map((s) => s.key as string);
-const tel = c.phoneHref.replace(/\s+/g, '');
-const arrow = 'M6 18 18 6M6 6h12v12';
-const topics = [
-  { id: 'start', label: 'Projekt' },
-  { id: 'purpose', label: 'Impact' },
-  { id: 'question', label: 'Frage' },
-  { id: 'talk', label: 'Rückruf' },
-];
+import BriefForm from './BriefForm.astro';
 ---
 
 <dialog class="brief" id="brief" tabindex="-1" aria-labelledby="brief-title" data-email={c.email}>
@@ -26,58 +15,7 @@ const topics = [
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
         </button>
       </header>
-
-      <form class="brief-form" novalidate>
-        <div class="brief-hp" aria-hidden="true">
-          <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
-        </div>
-        <input type="hidden" name="started" value="" />
-        <h2 id="brief-title" class="brief-title" data-title-start="Projekt starten." data-title-purpose="Projekt vorschlagen." data-title-question="Frage stellen." data-title-talk="Reden wir."></h2>
-
-        <div class="brief-topics" role="radiogroup" aria-label="Anliegen">
-          {topics.map((t) => <button type="button" role="radio" aria-checked="false" data-topic={t.id}>{t.label}</button>)}
-        </div>
-
-        <div class="brief-direct" data-show="talk">
-          <a href={`tel:${tel}`}><span>Anrufen</span>{c.phone}</a>
-          <a href={`mailto:${c.email}`}><span>E-Mail</span>{c.email}</a>
-        </div>
-        <p class="brief-sub" data-show="talk">Oder Rückruf vereinbaren:</p>
-
-        <div class="brief-grid">
-          <label class="brief-field">
-            <span>Name</span>
-            <input name="name" placeholder="Vor- und Nachname" autocomplete="name" enterkeyhint="next" />
-          </label>
-          <label class="brief-field" data-show="start purpose question">
-            <span>E-Mail oder Telefon</span>
-            <input name="contact" placeholder="name@firma.at" autocomplete="email" enterkeyhint="next" />
-          </label>
-          <label class="brief-field" data-show="talk">
-            <span>Telefonnummer</span>
-            <input name="phone" type="tel" placeholder="+43 …" autocomplete="tel" inputmode="tel" enterkeyhint="send" />
-          </label>
-        </div>
-
-        <fieldset class="brief-areas" data-show="start">
-          <legend>Bereich <small>optional</small></legend>
-          {disciplines.map((d) => <button type="button" class="brief-chip" data-area={d} aria-pressed="false">{d}</button>)}
-        </fieldset>
-
-        <label class="brief-field" data-show="start purpose question">
-          <span>Nachricht</span>
-          <textarea name="message" rows="4" data-placeholder-start="Worum geht es? Ziel, Zeitraum und Budget – soweit schon bekannt." data-placeholder-purpose="Wer seid ihr, was wollt ihr bewegen und wobei braucht ihr Unterstützung?" data-placeholder-question="Deine Frage"></textarea>
-        </label>
-
-        <footer class="brief-actions">
-          <button type="submit" class="action brief-send">
-            <span class="brief-send-label" data-label-start="Anfrage senden" data-label-purpose="Vorschlag senden" data-label-question="Frage senden" data-label-talk="Rückruf anfragen">Anfrage senden</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d={arrow}></path></svg>
-          </button>
-          <p class="brief-alt" data-show="start purpose question">Direkt: <a href={`tel:${tel}`}>{c.phone}</a> · <a href={`mailto:${c.email}`}>{c.email}</a></p>
-          <p class="brief-note" aria-live="polite"></p>
-        </footer>
-      </form>
+      <BriefForm titleId="brief-title" />
     </div>
   </div>
 </dialog>

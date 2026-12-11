@@ -21,6 +21,7 @@ const cases = defineCollection({
     format: z.enum(['portrait', 'landscape', 'square']).default('portrait'),
     cover: z.string().optional(),
     previews: z.array(z.string()).default([]),
+    previewAlts: z.array(z.string()).default([]),
     previewDummy: z.boolean().default(true),
     hidden: z.boolean().default(false), // true = not listed (homepage, topic pages, next project)
     // Optional case-study depth (real projects): shown on /arbeiten/[id] when present.
@@ -101,6 +102,7 @@ const films = defineCollection({
     category: z.string().nullable().optional(),
     year: z.number().nullable().optional(),
     duration: z.string().nullable().optional(), // e.g. "0:30"
+    published: z.string().nullable().optional(), // ISO date, only then a VideoObject is emitted
     loop: z.string().nullable().optional(), // muted preview loop (MP4)
     film: z.string().nullable().optional(), // self-hosted film with sound (MP4)
     vimeo: z.string().nullable().optional(), // … or Vimeo ID

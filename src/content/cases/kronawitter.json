@@ -147,5 +147,9 @@
   ],
   "previewDummy": false,
   "featured": true,
-  "order": 3
+  "order": 3,
+  "previewAlts": [
+    "Gebrandeter SB-Laden von Kronawitter vor bewaldeter Bergkulisse",
+    "Logo Kronawitter: goldene Wellen und Fische auf Dunkelblau"
+  ]
 }

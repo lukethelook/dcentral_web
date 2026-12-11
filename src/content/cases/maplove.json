@@ -106,5 +106,9 @@
   "previewDummy": false,
   "featured": true,
   "order": 0,
-  "signal": "selbst verbessert"
+  "signal": "selbst verbessert",
+  "previewAlts": [
+    "Kartenposter von MapLove, Stadtplan Wien in Rot",
+    "MapLove auf dem Smartphone: Kartenposter Wien im Shop"
+  ]
 }

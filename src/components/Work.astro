@@ -46,7 +46,7 @@ const src = (p: string) => (/^(https?:|\/)/.test(p) ? p : `/images/cases/${p}`);
         <article class="project" data-discipline={[d.discipline, ...d.also].join('|')} data-project={id}>
           <a aria-label={`${d.client}: ${d.title}`} href={`/arbeiten/${id}/`}>
             <div class={`project-cover cover-${i % 4}`}>
-              <img alt="" height="700" loading="lazy" src={cover} width="900" />
+              <img alt={`Abstrakte Linienzeichnung, Projekt ${d.client}`} height="700" loading="lazy" src={cover} width="900" />
               <span class="cover-top">{[d.discipline, ...d.also].join(' · ')} <span>{d.year}</span></span>
               <span class="cover-client">{d.client}</span>
               <span class="cover-arrow"><svg aria-hidden="true" viewBox="0 0 24 24"><path d={arrow}></path></svg></span>
@@ -56,7 +56,7 @@ const src = (p: string) => (/^(https?:|\/)/.test(p) ? p : `/images/cases/${p}`);
                   <div aria-hidden="true" class="project-preview">
                     {previews.map((p, k) => (
                       <img
-                        alt=""
+                        alt={d.previewAlts[k] || `${d.client}: ${d.title}`}
                         class="preview-frame"
                         data-src={p}
                         decoding="async"

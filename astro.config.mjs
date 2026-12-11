@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import node from '@astrojs/node';
 import { noindexPathnames } from './src/lib/noindex-paths.mjs';
+import { lastmodFor } from './src/lib/lastmod.mjs';
 
 const hiddenFromSitemap = new Set(noindexPathnames());
 
@@ -35,6 +36,9 @@ export default defineConfig({
   // /api, /keystatic and /cms: scripts/serve.mjs does not 301 a POST onto the
   // slashed path, because the Node static handler would turn that into a GET.
   trailingSlash: 'always',
+  redirects: {
+    '/sitemap.xml': { status: 301, destination: '/sitemap-index.xml' },
+  },
   output: 'static',
   adapter: process.env.VERCEL ? vercel() : node({ mode: 'standalone' }),
   server: { host: true },
@@ -56,8 +60,15 @@ export default defineConfig({
       filter: (page) => {
         const path = new URL(page).pathname;
         if (/^\/(keystatic|api|cms)(\/|$)/.test(path)) return false;
+        if (/\.txt$/i.test(path)) return false;
         if (hiddenFromSitemap.has(path)) return false;
         return true;
+      },
+      serialize(item) {
+        const day = lastmodFor(item.url);
+        if (day) item.lastmod = day;
+        else delete item.lastmod;
+        return item;
       },
     }),
   ],

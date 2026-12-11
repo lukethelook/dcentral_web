@@ -21,6 +21,7 @@ const networkTail = networkRest.join(' ');
     {networkTail && <p class="hero-kicker" set:html={hl(networkTail)} />}
     <h1>
       <span set:html={hl(first)} />{second && <><br /><em>{plain(second)}</em></>}
+      {h.keyword && <> <span class="hero-h1-kw">{h.keyword}</span></>}
     </h1>
     <p class="hero-network" set:html={hl(networkLead) + (networkTail ? `<span class="hero-network-tail"><br />${hl(networkTail)}</span>` : '')} />
     <a class="action magnetic" href="#kontakt" data-contact="start">

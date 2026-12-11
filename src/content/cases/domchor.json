@@ -66,5 +66,9 @@
   ],
   "previewDummy": false,
   "featured": true,
-  "order": 8
+  "order": 8,
+  "previewAlts": [
+    "CD-Cover Magnificat des Domchors Linz mit Silhouette des Mariendoms",
+    "Mariendom Linz durch ein Wabenfenster, Schwarzweiß"
+  ]
 }
