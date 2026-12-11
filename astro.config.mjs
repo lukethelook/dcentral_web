@@ -5,6 +5,9 @@ import keystatic from '@keystatic/astro';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import node from '@astrojs/node';
+import { noindexPathnames } from './src/lib/noindex-paths.mjs';
+
+const hiddenFromSitemap = new Set(noindexPathnames());
 
 // Visual gallery editor (/cms/galerien): drag & drop galleries, uploads, homepage
 // photo order. Locally it writes the files; online it commits through GitHub with
@@ -28,6 +31,10 @@ const galleryEditor = {
 // `npm start`); on Vercel (preview deployments) the Vercel adapter is used.
 export default defineConfig({
   site: 'https://www.dcentral.at',
+  // Public URLs end with a slash. Canonicals and the sitemap follow.
+  // /api, /keystatic and /cms: scripts/serve.mjs does not 301 a POST onto the
+  // slashed path, because the Node static handler would turn that into a GET.
+  trailingSlash: 'always',
   output: 'static',
   adapter: process.env.VERCEL ? vercel() : node({ mode: 'standalone' }),
   server: { host: true },
@@ -45,6 +52,13 @@ export default defineConfig({
     react(),
     keystatic(),
     galleryEditor,
-    sitemap({ filter: (page) => !page.includes('/keystatic') && !page.includes('/api/') && !page.includes('/cms/') }),
+    sitemap({
+      filter: (page) => {
+        const path = new URL(page).pathname;
+        if (/^\/(keystatic|api|cms)(\/|$)/.test(path)) return false;
+        if (hiddenFromSitemap.has(path)) return false;
+        return true;
+      },
+    }),
   ],
 });

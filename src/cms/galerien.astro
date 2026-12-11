@@ -159,7 +159,7 @@ export const prerender = false;
     </nav>
     <div class="grow"></div>
     <span class="badge-mode" id="modebadge"></span>
-    <a href="/keystatic" target="_blank" rel="noopener">Keystatic</a>
+    <a href="/keystatic/" target="_blank" rel="noopener">Keystatic</a>
   </header>
 
   <main>
@@ -180,7 +180,7 @@ export const prerender = false;
         <h1 id="g-h"><span data-show="case">Galerie</span><span data-show="archive">Fotografie-Seite · „Aus dem Archiv.“</span><span data-show="home">Startseite · „Bilder, die bleiben.“</span> <small id="count"></small></h1>
       </div>
       <p class="hint" data-show="case">Die Fotos aus der Bibliothek, wie sie auf der Projektseite erscheinen. Reihenfolge per Ziehen oder ‹ ›. <b>Entfernen</b> nimmt ein Foto nur aus dieser Galerie.</p>
-      <p class="hint" data-show="archive">Diese Fotos zeigt die Seite <a href="/fotografie" target="_blank">/fotografie</a>, in dieser Reihenfolge. Die Filter dort entstehen automatisch aus den Serien.</p>
+      <p class="hint" data-show="archive">Diese Fotos zeigt die Seite <a href="/fotografie/" target="_blank">/fotografie/</a>, in dieser Reihenfolge. Die Filter dort entstehen automatisch aus den Serien.</p>
       <p class="hint" data-show="home">Die Startseite zeigt die ersten 7 Fotos in dieser Reihenfolge.</p>
       <div class="note" id="autonote" hidden>
         <p><b>Automatisch:</b> Die Fotografie-Seite zeigt derzeit einfach alle <span id="autocount"></span> Fotos der Bibliothek. Willst du auswählen und sortieren, übernimm sie als eigene Liste.</p>
@@ -231,7 +231,7 @@ export const prerender = false;
       <div class="brand">dcentral<span>.</span> Editor</div>
       <h1>Bitte zuerst anmelden.</h1>
       <p>Der Editor nutzt deine Keystatic-Anmeldung über GitHub. Nur wer im Repository schreiben darf, kann speichern.</p>
-      <a href="/keystatic">In Keystatic mit GitHub anmelden</a>
+      <a href="/keystatic/">In Keystatic mit GitHub anmelden</a>
       <p style="margin-top:16px;font-size:13px">Danach diese Seite neu laden.</p>
     </div>
   </div>
@@ -417,7 +417,7 @@ export const prerender = false;
             <button type="button" class="btn icon" data-rmove="-1" data-row="${i}" aria-label="Nach oben"${i === 0 ? ' disabled' : ''}>↑</button>
             <button type="button" class="btn icon" data-rmove="1" data-row="${i}" aria-label="Nach unten"${i === rows.length - 1 ? ' disabled' : ''}>↓</button>
             <button type="button" class="btn" data-open="${r.id}">Galerie &amp; Screens</button>
-            <a class="btn" href="/arbeiten/${r.id}" target="_blank" style="text-decoration:none">Ansehen ↗</a>
+            <a class="btn" href="/arbeiten/${r.id}/" target="_blank" style="text-decoration:none">Ansehen ↗</a>
           </div>
         </div>`).join('');
       refreshBar();

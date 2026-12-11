@@ -1,8 +1,8 @@
 ---
 // Contact sheet — every contact CTA (data-contact="start|purpose|question|talk")
 // opens this form instead of jumping to the footer. Topic switch, name, contact and
-// a free message; it leaves the browser only through the visitor's own mail client
-// (mailto) — nothing is stored. Logic: src/scripts/brief.js.
+// a free message. The browser posts it to /api/kontakt/; if that fails, the
+// mail client opens with the same text. Logic: src/scripts/brief.js.
 import c from '../content/site/contact.json';
 import leistungen from '../content/site/leistungen.json';
 
@@ -28,6 +28,10 @@ const topics = [
       </header>
 
       <form class="brief-form" novalidate>
+        <div class="brief-hp" aria-hidden="true">
+          <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <input type="hidden" name="started" value="" />
         <h2 id="brief-title" class="brief-title" data-title-start="Projekt starten." data-title-purpose="Projekt vorschlagen." data-title-question="Frage stellen." data-title-talk="Reden wir."></h2>
 
         <div class="brief-topics" role="radiogroup" aria-label="Anliegen">

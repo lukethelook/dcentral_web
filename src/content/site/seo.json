@@ -2,7 +2,7 @@
   "siteName": "dcentral",
   "defaultTitle": "dcentral · Fotografie, Film, Webdesign & KI im Salzkammergut",
   "titleTemplate": "%s · dcentral",
-  "defaultDescription": "Fotografie, Film & Aerial, Webdesign und KI-gestützte Kreativkonzepte aus dem Salzkammergut. Ein Ansprechpartner, ein Netzwerk aus Spezialist:innen für Hotellerie, Tourismus, Manufakturen und Marken.",
+  "defaultDescription": "Fotografie, Film und Aerial, Webdesign und KI aus Grünau im Almtal. Ein Ansprechpartner, ein Netzwerk für Betriebe im Salzkammergut. Von hier. Für mehr.",
   "keywords": [
     "Fotograf Salzkammergut",
     "Filmproduktion Salzkammergut",
@@ -27,6 +27,6 @@
     "phone": "+436604022786",
     "priceRange": "€€",
     "areaServed": ["Salzkammergut", "Gmunden", "Oberösterreich", "Österreich"],
-    "sameAs": []
+    "profiles": []
   }
 }

@@ -8,7 +8,7 @@
     },
     {
       "heading": "Das Wichtigste in Kürze",
-      "body": "Diese Website setzt keine Cookies, kein Analytics, kein Tracking und keine Werbung ein. Schriften, Skripte, Bilder und Grafiken werden ausschließlich von unserem eigenen Server geladen. Verbindungen zu Dritten entstehen nur, wenn du selbst einen Film von YouTube oder Vimeo startest oder einem Link auf eine andere Website folgst."
+      "body": "Diese Website setzt keine Cookies und keine Werbung ein. Schriften, Skripte, Bilder und Grafiken werden von unserem eigenen Server geladen. Eine cookielose Reichweitenmessung erfasst Seitenaufrufe, ohne etwas im Browser zu speichern. Weitere Verbindungen entstehen, wenn du das Anfrageformular absendest, einen Film von YouTube oder Vimeo startest oder einem Link folgst."
     },
     {
       "heading": "Hosting und Server-Logfiles",
@@ -20,11 +20,15 @@
     },
     {
       "heading": "Speicherung im Browser",
-      "body": "Damit die Einstiegsanimation auf der Startseite nicht bei jedem Seitenwechsel neu startet, legt die Website im Sitzungsspeicher deines Browsers (sessionStorage) einen einzigen Vermerk ab („seen“). Er enthält keine personenbezogenen Daten, wird nicht an uns oder Dritte übertragen und beim Schließen des Tabs automatisch gelöscht. Diese Speicherung ist für den von dir aufgerufenen Dienst technisch erforderlich und daher nach § 165 Abs. 3 TKG 2021 ohne Einwilligung zulässig. Die Schalter für helle Ansicht und Bewegung werden nicht gespeichert."
+      "body": "Damit die Einstiegsanimation auf der Startseite nicht bei jedem Seitenwechsel neu startet, legt die Website im Sitzungsspeicher deines Browsers (sessionStorage) einen einzigen Vermerk ab („seen“). Er enthält keine personenbezogenen Daten, wird nicht an uns oder Dritte übertragen und beim Schließen des Tabs automatisch gelöscht. Die Reichweitenmessung schreibt in diesen Speicher nichts. Diese Speicherung ist für den von dir aufgerufenen Dienst technisch erforderlich und daher nach § 165 Abs. 3 TKG 2021 ohne Einwilligung zulässig. Die Schalter für helle Ansicht und Bewegung werden nicht gespeichert."
     },
     {
       "heading": "Kontaktaufnahme per E-Mail, Telefon und Anfrageformular",
-      "body": "Wenn du uns per E-Mail oder telefonisch kontaktierst, verarbeiten wir deine Angaben (z. B. Name, E-Mail-Adresse, Telefonnummer, Inhalt der Anfrage) zur Bearbeitung deines Anliegens.\n\nDas Anfrageformular auf dieser Website speichert und versendet selbst keine Daten. Es stellt aus deinen Eingaben lediglich einen E-Mail-Entwurf zusammen und öffnet ihn in deinem eigenen E-Mail-Programm. Übermittelt wird erst, wenn du die E-Mail dort selbst absendest.\n\nRechtsgrundlage ist die Durchführung vorvertraglicher Maßnahmen bzw. die Erfüllung eines Vertrags (Art. 6 Abs. 1 lit. b DSGVO), bei allgemeinen Anfragen unser berechtigtes Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Wir löschen die Daten, sobald sie nicht mehr erforderlich sind. Kommt ein Auftrag zustande, bewahren wir geschäftsrelevante Korrespondenz für die Dauer der gesetzlichen Aufbewahrungspflichten auf (in der Regel sieben Jahre, § 132 BAO)."
+      "body": "Wenn du uns per E-Mail oder telefonisch kontaktierst, verarbeiten wir deine Angaben (z. B. Name, E-Mail-Adresse, Telefonnummer, Inhalt der Anfrage) zur Bearbeitung deines Anliegens.\n\nWenn du das Anfrageformular absendest, übermittelt dein Browser die Eingaben an unseren Server. Wir schicken sie als E-Mail an hallo@dcentral.at und legen keine Kopie in einer Datenbank an. Verarbeitet werden Name, Kontaktangabe, Telefonnummer, gewählter Bereich und Nachricht, jeweils soweit du sie eingibst. Ein ausgeblendetes Feld dient der Abwehr automatisierter Zusendungen. Füllt ein Programm es aus, wird die Nachricht verworfen.\n\nSchlägt der Versand fehl, öffnet sich dein E-Mail-Programm mit dem vorbereiteten Text. Übermittelt wird dann erst, wenn du die E-Mail selbst absendest.\n\nRechtsgrundlage ist die Durchführung vorvertraglicher Maßnahmen bzw. die Erfüllung eines Vertrags (Art. 6 Abs. 1 lit. b DSGVO), bei allgemeinen Anfragen unser berechtigtes Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Wir löschen die Daten, sobald sie nicht mehr erforderlich sind. Kommt ein Auftrag zustande, bewahren wir geschäftsrelevante Korrespondenz für die Dauer der gesetzlichen Aufbewahrungspflichten auf (in der Regel sieben Jahre, § 132 BAO)."
+    },
+    {
+      "heading": "Reichweitenmessung mit PostHog",
+      "body": "Zur Reichweitenmessung nutzen wir PostHog in der EU-Cloud. Erfasst werden Seitenaufrufe sowie einzelne Interaktionen: ob das Anfrageformular erfolgreich abgeschickt wurde, ohne den Inhalt der Nachricht, und Klicks auf Telefon- und E-Mail-Links.\n\nDie Messung ist cookielos. PostHog legt dabei keine Cookies an und schreibt nichts in den lokalen Speicher oder den Sitzungsspeicher deines Browsers. Es entsteht kein Profil, das über einen Seitenaufruf hinaus auf deinem Gerät wiedererkannt wird. Es gibt keine Aufzeichnung deiner Sitzung und kein automatisches Mitschneiden von Formularfeldern.\n\nAn den EU-Host von PostHog gehen die aufgerufene Seite, ein nur für diesen Aufruf gültiger Zufallswert, technische Angaben zu Browser und Gerät sowie die IP-Adresse als Teil der Verbindung. Ob die IP-Adresse gespeichert wird, hängt von der Einstellung im PostHog-Projekt ab. Wir betreiben das Projekt so, dass die IP-Adresse nicht gespeichert wird. Rechtsgrundlage ist unser berechtigtes Interesse an einer sparsamen Reichweitenmessung, um die Website zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Du kannst widersprechen, indem du uns unter hallo@dcentral.at schreibst oder Skripte dieser Website in deinem Browser blockierst. Mehr zum Anbieter: posthog.com/privacy"
     },
     {
       "heading": "Filme von YouTube",
@@ -52,7 +56,7 @@
     },
     {
       "heading": "Stand",
-      "body": "November 2026. Wir passen diese Erklärung an, wenn sich die Website oder die rechtlichen Vorgaben ändern."
+      "body": "Dezember 2026. Wir passen diese Erklärung an, wenn sich die Website oder die rechtlichen Vorgaben ändern."
     }
   ]
 }

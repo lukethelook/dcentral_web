@@ -60,6 +60,7 @@ export default config({
         year: fields.integer({ label: 'Jahr', defaultValue: 2025 }),
         url: TEXT('Live-Link (optional, z.B. https://…)'),
         summary: TEXT('Kurzbeschreibung (Listen-/Teaser-Text)', { multiline: true }),
+        seoDescription: TEXT('Meta-Beschreibung', { multiline: true, description: 'Google-Snippet, etwa 140–160 Zeichen. Leer lassen = die Kurzbeschreibung wird gekürzt.' }),
         body: TEXT('Beschreibung (Detailseite)', { multiline: true }),
         tags: fields.array(fields.text({ label: 'Tag' }), {
           label: 'Themen', itemLabel: (p) => p.value,
@@ -413,10 +414,6 @@ export default config({
         phoneHref: TEXT('Telefon (Wählnummer, z.B. +43650…)'),
         location: fields.array(fields.text({ label: 'Zeile' }), { label: 'Vor Ort', itemLabel: (p) => p.value }),
         response: fields.array(fields.text({ label: 'Zeile' }), { label: 'Antwortzeit', itemLabel: (p) => p.value }),
-        social: fields.array(
-          fields.object({ label: TEXT('Name'), href: TEXT('Link (URL)') }),
-          { label: 'Social-Links', itemLabel: (p) => p.fields.label.value },
-        ),
         name: TEXT('Name (Copyright)'),
       },
     }),
@@ -488,7 +485,17 @@ export default config({
           phone: TEXT('Telefon (international, z.B. +43…)'),
           priceRange: TEXT('Preisniveau (z.B. €€)'),
           areaServed: fields.array(fields.text({ label: 'Gebiet' }), { label: 'Einzugsgebiet', itemLabel: (p) => p.value }),
-          sameAs: fields.array(fields.text({ label: 'Profil-URL' }), { label: 'Social/Profile (sameAs)', itemLabel: (p) => p.value }),
+          profiles: fields.array(
+            fields.object({
+              label: TEXT('Name (z. B. Instagram)'),
+              href: TEXT('Profil-URL (https://…)'),
+            }),
+            {
+              label: 'Profile (Footer und sameAs)',
+              description: 'Nur echte Profile eintragen. Ohne URL wird nichts angezeigt und nichts ins JSON-LD geschrieben.',
+              itemLabel: (p) => p.fields.label.value || p.fields.href.value || 'Profil',
+            },
+          ),
         }, { label: 'Firmendaten (für Google-Local-Schema)' }),
       },
     }),

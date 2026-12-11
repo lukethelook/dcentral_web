@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /keystatic
+Disallow: /keystatic/
 Disallow: /api/
+Disallow: /cms
+Disallow: /cms/
 
 Sitemap: https://www.dcentral.at/sitemap-index.xml

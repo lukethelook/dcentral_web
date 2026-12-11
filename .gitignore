@@ -6,6 +6,7 @@ dist/
 *.log
 .env
 .env.*
+!.env.example
 .claude/
 
 # erzeugt von scripts/responsive-images.mjs
