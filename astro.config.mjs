@@ -65,7 +65,9 @@ export default defineConfig({
         return true;
       },
       serialize(item) {
-        item.lastmod = lastmodFor(item.url);
+        const day = lastmodFor(item.url);
+        if (day) item.lastmod = day;
+        else delete item.lastmod;
         return item;
       },
     }),
