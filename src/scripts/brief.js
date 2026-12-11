@@ -2,8 +2,9 @@
    Every element with data-contact="start|purpose|question|talk" opens the form
    instead of jumping to the footer ("team" is an alias of "start"); data-discipline
    pre-selects an area, data-ref mentions the project the visitor came from.
-   Without JS the links keep their href. The message leaves the browser only
-   through the visitor's own mail client — nothing is stored. */
+   The message is posted to /api/kontakt/. If that fails, the visitor's mail
+   client opens with the same text. Nothing is stored in a database. */
+import { composeMail } from '../lib/contact.ts';
 const dialog = document.getElementById('brief');
 
 if (dialog) {
@@ -19,6 +20,7 @@ if (dialog) {
   const areas = new Set();
   let topic = 'start';
   let trigger = null;
+  let openedAt = Date.now();
 
   const val = (name) => (form.elements[name]?.value ?? '').trim();
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -39,34 +41,22 @@ if (dialog) {
   // the field each topic cannot do without
   const required = () => (topic === 'talk' ? form.elements.phone : message);
 
-  const compose = () => {
-    const name = val('name');
-    const footer = [name && `Name: ${name}`, topic !== 'talk' && val('contact') && `Kontakt: ${val('contact')}`].filter(Boolean);
-    let subject, text;
-    if (topic === 'talk') {
-      subject = `Rückruf-Wunsch${name ? ` – ${name}` : ''}`;
-      text = `bitte ruf mich zurück unter ${val('phone')}.`;
-    } else if (topic === 'purpose') {
-      subject = 'Purpose Accelerator – Projektvorschlag';
-      text = val('message');
-    } else if (topic === 'question') {
-      subject = 'Frage über dcentral.at';
-      text = val('message');
-    } else {
-      const list = [...areas];
-      subject = `Projektanfrage${list.length ? `: ${list.join(', ')}` : ''}`;
-      text = val('message');
-      if (list.length) footer.unshift(`Bereich: ${list.join(', ')}`);
-    }
-    const body = ['Hallo Lukas,', '', text, '', ...footer].join('\n').replace(/\n{3,}/g, '\n\n').trim();
-    return { subject, body };
-  };
+  const compose = () => composeMail({
+    topic,
+    name: val('name'),
+    contact: val('contact'),
+    phone: val('phone'),
+    message: val('message'),
+    areas: [...areas],
+  });
 
   const open = (id, opts = {}) => {
     setTopic(id);
     if (opts.discipline) areas.add(opts.discipline);
     syncAreas();
     if (opts.ref && !message.value.trim()) message.value = `Ähnlich wie das Projekt für ${opts.ref}: `;
+    openedAt = Date.now();
+    if (form.elements.started) form.elements.started.value = String(openedAt);
     document.documentElement.classList.add('brief-open');
     dialog.showModal();
     // Safari focuses the first control while the sheet is still below the screen (slide-in) and scrolls the
@@ -117,25 +107,86 @@ if (dialog) {
 
   form.addEventListener('input', (e) => e.target.classList?.remove('is-missing'));
 
-  form.addEventListener('submit', (e) => {
+  const markMissing = (field, text) => {
+    field.classList.remove('is-missing'); void field.offsetWidth; field.classList.add('is-missing');
+    field.focus();
+    note.textContent = text;
+  };
+
+  const payload = () => ({
+    topic,
+    name: val('name'),
+    contact: val('contact'),
+    phone: val('phone'),
+    message: val('message'),
+    areas: [...areas],
+    website: val('website'),
+    started: openedAt,
+  });
+
+  const mailto = (subject, text) => {
+    note.innerHTML = 'Der direkte Versand hat nicht geklappt. Dein E-Mail-Programm öffnet sich mit der Nachricht. Keines eingerichtet? <button type="button" class="brief-copy">Nachricht kopieren</button>';
+    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
+  };
+
+  const trackForm = (result) => window.dcentralTrack?.('form_submitted', { result, topic });
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const field = required();
     if (!field.value.trim()) {
-      field.classList.remove('is-missing'); void field.offsetWidth; field.classList.add('is-missing');
-      field.focus();
-      note.textContent = topic === 'talk' ? 'Unter welcher Nummer erreichen wir dich?' : 'Bitte schreib kurz, worum es geht.';
+      markMissing(field, topic === 'talk' ? 'Unter welcher Nummer erreichen wir dich?' : 'Bitte schreib kurz, worum es geht.');
       return;
     }
-    const { subject, body } = compose();
-    note.innerHTML = 'Dein E-Mail-Programm öffnet sich mit der fertigen Nachricht. Keines eingerichtet? <button type="button" class="brief-copy">Nachricht kopieren</button>';
-    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
+    if (topic !== 'talk' && !val('contact')) {
+      markMissing(form.elements.contact, 'Wie erreichen wir dich? E-Mail oder Telefon.');
+      return;
+    }
+    const send = form.querySelector('.brief-send');
+    if (send.disabled) return;
+    send.disabled = true;
+    note.textContent = 'Wird gesendet …';
+    const data = payload();
+    const draft = compose();
+    try {
+      const res = await fetch('/api/kontakt/', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(12000),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body.ok) {
+        trackForm('success');
+        form.reset();
+        if (form.elements.started) form.elements.started.value = String(openedAt);
+        areas.clear();
+        syncAreas();
+        setTopic(topic);
+        note.textContent = 'Danke. Deine Nachricht ist angekommen. Wir antworten innerhalb von 24 Stunden.';
+        return;
+      }
+      if (res.status === 400 || res.status === 429) {
+        note.textContent = body.message || 'Bitte prüfe die Angaben.';
+        const named = body.field && form.elements[body.field];
+        if (named) markMissing(named, note.textContent);
+        return;
+      }
+      trackForm('error');
+      mailto(draft.subject, draft.text);
+    } catch {
+      trackForm('error');
+      mailto(draft.subject, draft.text);
+    } finally {
+      send.disabled = false;
+    }
   });
 
   note.addEventListener('click', async (e) => {
     if (!e.target.closest('.brief-copy')) return;
-    const { subject, body } = compose();
+    const { subject, text } = compose();
     try {
-      await navigator.clipboard.writeText(`An: ${email}\nBetreff: ${subject}\n\n${body}`);
+      await navigator.clipboard.writeText(`An: ${email}\nBetreff: ${subject}\n\n${text}`);
       note.textContent = `Kopiert – bitte an ${email} senden.`;
     } catch {
       note.textContent = `Bitte direkt an ${email} schreiben.`;

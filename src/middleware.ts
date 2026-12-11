@@ -6,12 +6,33 @@ import { defineMiddleware } from 'astro:middleware';
 // For the OAuth routes we rebuild the URL from x-forwarded-host/-proto so the
 // redirect_uri matches the GitHub App's registered callback.
 // Workaround for https://github.com/Thinkmill/keystatic/issues/1022
+const publicHost = (request: Request) => {
+  const raw = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
+  return raw.split(',')[0].trim().split(':')[0].toLowerCase();
+};
+
+const privatePath = (pathname: string) => /^\/(keystatic|api|cms)(\/|$)/.test(pathname);
+
 export const onRequest = defineMiddleware(async (context, next) => {
+  if (context.isPrerendered) return next();
+
+  const host = publicHost(context.request);
+  // Apex and www both reach this app on Hostinger. One host, one canonical.
+  if (host === 'dcentral.at') {
+    const dest = new URL(context.url.pathname + context.url.search, 'https://www.dcentral.at');
+    const status = context.request.method === 'GET' || context.request.method === 'HEAD' ? 301 : 308;
+    const redirect = context.redirect(dest.toString(), status);
+    if (privatePath(context.url.pathname)) redirect.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return redirect;
+  }
+
   // Preview deployments: open Keystatic on the deployment's own branch, not on `main`
   // (main = the live site, and its content may not match this branch's schema).
   const deployBranch = process.env.VERCEL_GIT_COMMIT_REF;
   if (deployBranch && deployBranch !== 'main' && context.url.pathname.replace(/\/$/, '') === '/keystatic') {
-    return context.redirect(`/keystatic/branch/${encodeURIComponent(deployBranch)}`);
+    const redirect = context.redirect(`/keystatic/branch/${encodeURIComponent(deployBranch)}/`);
+    redirect.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return redirect;
   }
 
   const isOAuthRoute =
@@ -40,5 +61,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  return next();
+  const response = await next();
+  if (privatePath(context.url.pathname)) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return response;
 });

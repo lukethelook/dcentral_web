@@ -1,5 +1,6 @@
 ---
 import seo from '../content/site/seo.json';
+import { publicProfiles } from '../lib/profiles';
 
 interface Props {
   title?: string;
@@ -7,16 +8,22 @@ interface Props {
   ogImage?: string;
   /** Homepage opens on the dark forest hero; subpages sit on paper. */
   heroTheme?: 'dark' | 'light';
+  noindex?: boolean;
 }
 const {
   title = seo.defaultTitle,
   description = seo.defaultDescription,
   ogImage = '/og.jpg',
   heroTheme = 'dark',
+  noindex = false,
 } = Astro.props;
 
 const origin = (Astro.site ?? new URL('https://www.dcentral.at')).origin;
-const canonical = new URL(Astro.url.pathname, origin).href;
+const canonicalPath = Astro.url.pathname === '/' || Astro.url.pathname.endsWith('/') || /\.[a-z0-9]+$/i.test(Astro.url.pathname)
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const canonical = new URL(canonicalPath, origin).href;
+const profiles = publicProfiles(seo.business.profiles);
 const ogImageAbs = new URL(ogImage, origin).href;
 const b = seo.business;
 
@@ -44,7 +51,7 @@ const businessLd = {
   areaServed: b.areaServed,
   knowsAbout: seo.keywords,
   founder: { '@type': 'Person', name: b.legalName },
-  ...(b.sameAs && b.sameAs.length ? { sameAs: b.sameAs } : {}),
+  ...(profiles.length ? { sameAs: profiles.map((profile) => profile.href) } : {}),
 };
 const websiteLd = {
   '@context': 'https://schema.org',
@@ -79,7 +86,7 @@ import ContactSheet from '../components/ContactSheet.astro';
     <meta name="description" content={description} />
     <meta name="keywords" content={seo.keywords.join(', ')} />
     <meta name="author" content={b.legalName} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -114,6 +121,7 @@ import ContactSheet from '../components/ContactSheet.astro';
     <ContactSheet />
 
     <script>
+      import '../scripts/analytics.js';
       import '../scripts/redesign.js';
       import '../scripts/motion-system.js';
       import '../scripts/scroll-frame.js';

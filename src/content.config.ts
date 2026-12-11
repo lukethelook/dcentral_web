@@ -14,6 +14,7 @@ const cases = defineCollection({
     discipline: Discipline,
     year: z.number(),
     summary: z.string(),
+    seoDescription: z.string().optional(),
     body: z.string().optional(),
     tags: z.array(z.string()).default([]),
     hue: z.number().default(200),

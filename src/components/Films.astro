@@ -62,7 +62,7 @@ const play = 'M7 4.5v15l13-7.5-13-7.5Z';
                 <span class="film-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={play}></path></svg>Abspielen</span>
               </button>
               {f.case && (
-                <a class="film-case" href={`/arbeiten/${f.case}`}>
+                <a class="film-case" href={`/arbeiten/${f.case}/`}>
                   Zum Projekt<span class="sr-only"> {f.client}</span> <svg aria-hidden="true" viewBox="0 0 24 24"><path d={arrow}></path></svg>
                 </a>
               )}
@@ -72,7 +72,7 @@ const play = 'M7 4.5v15l13-7.5-13-7.5Z';
       </div>
       {films.some(({ data: f }) => !f.film) && (
         <p class="films-privacy">
-          Filme von YouTube und Vimeo werden erst beim Abspielen geladen. Dabei werden Daten an den jeweiligen Anbieter übertragen. <a href="/datenschutz">Mehr dazu</a>
+          Filme von YouTube und Vimeo werden erst beim Abspielen geladen. Dabei werden Daten an den jeweiligen Anbieter übertragen. <a href="/datenschutz/">Mehr dazu</a>
         </p>
       )}
     </div>

@@ -3,9 +3,9 @@
 Portfolio-Site für ein Salzkammergut-EPU: **ein Ansprechpartner, ein Netzwerk
 dahinter.** Foto · Film & Aerial · Web · KI.
 
-**Stack:** Astro 5 · Vanilla-CSS + ES-Module · **Three.js** (lokal gebündelt,
+**Stack:** Astro · Vanilla-CSS + ES-Module · **Three.js** (lokal gebündelt,
 `src/scripts/vendor`) · selbst gehostete Fonts (`public/fonts`) · **Keystatic CMS** ·
-Deploy auf **Vercel**.
+Produktion auf **Hostinger** (Node) · Vorschau auf **Vercel**.
 
 Designkonzept: **„Von hier. Weiter."** (Sept. 2026). Tannengrün `#102f28`, Papier
 `#f1f2e8`, Chartreuse `#d4ff3f`, Schrift `#153e35`. Manrope · Instrument Serif ·
@@ -18,9 +18,41 @@ Motion-Regeln und Bildherkunft: **`docs/brand/`** (zuerst `BRAND-CONCEPT.md`).
 
 ```bash
 npm install
-npm run dev      # Seite: http://127.0.0.1:4321  ·  CMS: http://127.0.0.1:4321/keystatic
-npm run build    # Produktions-Build (Vercel)
+npm run dev      # Seite: http://127.0.0.1:4321/  ·  CMS: http://127.0.0.1:4321/keystatic/
+npm run build    # statische Seiten + Server für Formular, CMS, Galerie-Editor
+npm start        # Hostinger: node ./scripts/serve.mjs
+npm test         # Formular-Validierung
 ```
+
+Öffentliche URLs enden mit `/`. Im Dev-Server antwortet ein Pfad ohne Slash mit 404;
+in Produktion leitet der Server mit 301 auf die Variante mit Slash um.
+
+## Formular, Analytics, Domain
+
+Kopiere `.env.example` nach `.env`. Secrets bleiben außerhalb des Repos.
+
+| Variable | Wo | Wann |
+| --- | --- | --- |
+| `PUBLIC_POSTHOG_KEY` | Vercel Preview **und** Hostinger, zur **Build-Zeit** | öffentlicher Projekt-Key. Leer = PostHog wird nicht geladen |
+| `PUBLIC_POSTHOG_HOST` | wie der Key, Build-Zeit | Standard `https://eu.i.posthog.com`. US-Hosts werden ignoriert |
+| `SMTP_HOST` | Vercel Preview **und** Hostinger, zur **Laufzeit** | bei Hostinger `smtp.hostinger.com` |
+| `SMTP_PORT` | Laufzeit | `465` |
+| `SMTP_SECURE` | Laufzeit | `true` bei Port 465 |
+| `SMTP_USER` | Laufzeit | volle Postfach-Adresse, z. B. `hallo@dcentral.at` |
+| `SMTP_PASS` | Laufzeit | Passwort des Postfachs |
+| `MAIL_TO` | Laufzeit | Empfänger, Standard `hallo@dcentral.at` |
+| `MAIL_FROM` | Laufzeit | Absender, sonst `SMTP_USER` |
+
+Ohne SMTP antwortet `/api/kontakt/` mit 503 und das Formular öffnet das Mailprogramm.
+`MAIL_TRANSPORT=log` schreibt die Mail nur lokal ins Log und wirkt nicht, wenn `NODE_ENV=production`.
+
+PostHog läuft mit `persistence: 'memory'`: keine Cookies, kein localStorage, kein sessionStorage.
+Jede Seite ist ein eigener Aufruf. Ereignisse: Seitenaufruf, `form_submitted` (`success`/`error`, ohne Nachrichteninhalt), `tel_clicked`, `mailto_clicked`.
+Im PostHog-Projekt (EU) die IP-Speicherung abschalten („Discard client IP data“), Session Replay aus lassen.
+
+`dcentral.at` leitet der Node-Server auf `https://www.dcentral.at` um, sofern beide Hosts denselben Prozess erreichen.
+Zusätzlich im Hostinger-Panel prüfen: Domain-Weiterleitung `dcentral.at` → `https://www.dcentral.at`, 301, Pfad beibehalten.
+Die Vercel-`vercel.json` enthält dieselbe Host-Weiterleitung für Deployments, die Vercel ausliefert. Produktion bleibt Hostinger; nicht von Vercel aus auf die Live-Domain deployen.
 
 ## Inhalte bearbeiten (Keystatic CMS)
 
@@ -64,8 +96,8 @@ Einmalig nötig (Konten: GitHub + Vercel, beide gratis):
    `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`,
    `KEYSTATIC_SECRET` → in Vercel neu deployen.
    (Docs: keystatic.com/docs/github-mode)
-5. **Domain:** in Vercel unter „Domains" deine Domain hinzufügen und die
-   DNS-Einträge beim Domain-Anbieter setzen. (Hostinger-Hosting nicht mehr nötig.)
+5. **Domain:** Produktion läuft auf Hostinger. Vercel nur für Preview-Deploys.
+   Env-Variablen: Abschnitt „Formular, Analytics, Domain“.
 
 Danach: `domain/keystatic` → mit GitHub einloggen → editieren → speichern → live.
 

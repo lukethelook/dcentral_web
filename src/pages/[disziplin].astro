@@ -13,6 +13,7 @@ import CinemaStage from '../components/CinemaStage.astro';
 import leistungen from '../content/site/leistungen.json';
 import seo from '../content/site/seo.json';
 import { hl } from '../lib/text';
+import { metaDescription, withBrand } from '../lib/meta';
 
 type Scope = { group: string; lead?: string; modules: { t: string; d?: string }[] };
 type Service = (typeof leistungen.services)[number] & {
@@ -52,8 +53,8 @@ const aerialScenes = s.key === 'Film & Aerial' ? [
 const arrow = 'M6 18 18 6M6 6h12v12';
 
 // SEO: suchrelevanter Titel/Beschreibung aus dem CMS, sonst wie bisher.
-const pageTitle = `${s.seoTitle || `${s.title} im Salzkammergut`} · dcentral`;
-const pageDescription = s.seoDescription || s.body;
+const pageTitle = withBrand(s.seoTitle || `${s.title} im Salzkammergut`);
+const pageDescription = metaDescription(s.seoDescription || s.body);
 const origin = (Astro.site ?? new URL('https://www.dcentral.at')).origin;
 const faq = (s.faq ?? []).filter((f) => f.q && f.a);
 const serviceLd = {
@@ -62,7 +63,7 @@ const serviceLd = {
   name: s.seoTitle || s.title,
   serviceType: s.title,
   description: pageDescription,
-  url: `${origin}/${s.slug}`,
+  url: `${origin}/${s.slug}/`,
   provider: { '@id': `${origin}/#business` },
   areaServed: seo.business.areaServed,
 };
@@ -124,7 +125,7 @@ const faqLd = faq.length ? {
       <section class="disc-reel shell" aria-labelledby="disc-reel-title">
         <div class="disc-work-head">
           <h2 id="disc-reel-title" class="case-h2">Zuletzt <em>gedreht.</em></h2>
-          <a class="disc-reel-link" href={`/arbeiten/${reel.id}`}>
+          <a class="disc-reel-link" href={`/arbeiten/${reel.id}/`}>
             {reel.data.client} · {reel.data.year}
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d={arrow}></path></svg>
           </a>
@@ -179,7 +180,7 @@ const faqLd = faq.length ? {
       <h2 id="disc-more-title" class="disc-more-title">Weitere Leistungen</h2>
       <div class="disc-more-grid">
         {others.map((o) => (
-          <a class="disc-tile" href={`/${o.slug}`} style={`--t-bg:${palettes[o.i % 4].bg};--t-ink:${palettes[o.i % 4].ink}`}>
+          <a class="disc-tile" href={`/${o.slug}/`} style={`--t-bg:${palettes[o.i % 4].bg};--t-ink:${palettes[o.i % 4].ink}`}>
             <span class="disc-tile-art landscape" data-pattern={o.i % 4} aria-hidden="true"><canvas></canvas></span>
             <span class="disc-tile-top"><span class="disc-tile-no">{o.no}</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d={arrow}></path></svg></span>
             <span class="disc-tile-copy">
