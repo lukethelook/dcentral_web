@@ -18,7 +18,7 @@
     "@astrojs/vercel": "^11.0.22",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.10",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "motion": "^13.4.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
