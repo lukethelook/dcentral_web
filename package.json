@@ -22,7 +22,7 @@
     "@keystatic/core": "^0.6.10",
     "astro": "^7.4.13",
     "motion": "^13.4.4",
-    "nodemailer": "^10.6.6",
+    "nodemailer": "^11.4.1",
     "posthog-js": "^1.458.8",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
@@ -39,6 +39,9 @@
     "undici": "^8.14.1",
     "js-yaml": "^4.3.3",
     "css-what": "^8.1.0",
-    "tar": "^8.0.2"
+    "tar": "^8.0.2",
+    "css-select": "^7.0.0",
+    "domutils": "^4.1.0",
+    "glob": "^15.0.21"
   }
 }
