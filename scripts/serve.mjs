@@ -7,6 +7,7 @@
  * - 301s public GET/HEAD pages onto the slashed URL
  * - rewrites /api, /keystatic and /cms onto the slashed path internally
  * - 301/308s the apex host to https://www.dcentral.at
+ * - sends the security headers (static files bypass Astro middleware)
  *
  * Autostart of the generated server is disabled so we own the listener.
  */
@@ -19,6 +20,16 @@ const { handler } = await import(new URL('../dist/server/entry.mjs', import.meta
 const port = Number(process.env.PORT) || 4321;
 const host = process.env.HOST || '0.0.0.0';
 const APP = /^\/(api|keystatic|cms)(\/|$)/;
+
+const SECURITY_HEADERS = {
+  'strict-transport-security': 'max-age=31536000',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'x-frame-options': 'SAMEORIGIN',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  // No script-src: pages use inline scripts, PostHog and the Keystatic admin bundle.
+  'content-security-policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests",
+};
 
 const publicHost = (req) => {
   const raw = req.headers['x-forwarded-host'] || req.headers.host || '';
@@ -34,6 +45,8 @@ const hasExtension = (path) => /\.[a-z0-9]+$/i.test(path);
 const withSlash = (path) => (path.endsWith('/') ? path : `${path}/`);
 
 createServer((req, res) => {
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
+
   try {
     decodeURI(req.url || '/');
   } catch {
